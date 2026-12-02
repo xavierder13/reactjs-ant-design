@@ -27,11 +27,13 @@ const recruitmentApi = {
   // account, a Branch Manager locked step) comes back as 403/422 { error }. The portal itself
   // answers some failures with HTTP 200 — check `success` first.
 
-  // POST /recruitment/update_status (careers-update-status) { applicant_id,
+  // POST /recruitment/update_status (the step's careers-<stage>-change-status) { applicant_id,
   // step 0–5, ...that step's fields } → { success, resp, applicant } where
   // `applicant` has the list-row shape (MM/DD/YYYY dates, employment
   // names). Branch Manager acting on an already-updated Exam/B.I step →
-  // 200 { warning }.
+  // 200 { warning }. Screening (step 0) also takes `endorsed_branch_id`
+  // (a careers portal branch; kept only while Screening is Passed). A row
+  // with `endorsed_view_only` (endorsed to the user's branch) is refused 403.
   updateStatus: (payload) => axios.post('/recruitment/update_status', payload),
 
   // POST /recruitment/update_hiring_details (careers-update-hiring-details)

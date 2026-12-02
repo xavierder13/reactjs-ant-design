@@ -6,7 +6,7 @@ import axios from '../../api/axiosInstance';
 // officer is an Employee Master Data record (active; an ADMINISTRATION
 // manager, Top Management or a Branch Manager); the applicant stores the name and position as
 // text. Permissions: hiring-officer-list/-create/-edit/-delete (Administrator
-// bypasses); index also allowed with careers-update-status /
+// bypasses); index also allowed with careers-final-interview-change-status /
 // careers-update-hiring-details (the picker).
 // - getAll() → { success, hiring_officers: [{ id, employee_id, employee:
 //   { id, employee_code, first_name, last_name, middle_name, full_name,

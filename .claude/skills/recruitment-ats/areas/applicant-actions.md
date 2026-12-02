@@ -4,9 +4,13 @@ Part of the `recruitment-ats` skill; read `SKILL.md` first (cross-cutting rules)
 
 **Phase 3 — status update.** `StatusUpdateModal.jsx` mode `status`, opened
 from the **Update Status** button on the current on-process step of the
-Application Progress timeline (`careers-update-status`; a Branch Manager
-not while the current step is 1, 4 or 5 — they see a lock note there
-instead). Shows only that step's
+Application Progress timeline — gated per stage by `PIPELINE[step].changePermission`
+(`careers-<stage>-change-status`, see SKILL.md Permissions; without it the
+stage is view only); a Branch Manager not while the current step is 1, 4
+or 5 — they see a lock note there instead. An applicant **endorsed** to the
+user's branch (`endorsed_view_only`) is view only: no status / details /
+file add-delete / notifications / exam links, an info alert on the drawer,
+an "Endorsed" tag in the list, no Delete. Shows only that step's
 fields; POST `update_status { applicant_id, step, ...step fields }`
 (dates `YYYY-MM-DD`, preferences comma-joined, `*_remarks` built from the
 Non-Compliant reason picker). Like the portal's `editedItem`, the rules
@@ -19,7 +23,12 @@ replaced by the response's `applicant` (list-row shape). Portal rules, per
 step:
 - 0 Screening: `status` required; `screening_date` disabled until a
   decided status, required when status > 0 only for users with
-  update-hiring-details.
+  update-hiring-details. **Endorse to Branch** (`endorsed_branch_id`, a
+  careers portal branch, optional): enabled only while status is Passed,
+  cleared when the status changes to anything else (the portal clears it
+  too — `setEndorsedBranch`; a request without the field keeps it). Shown as
+  "Endorsed To" on the timeline and as a hidden-by-default list column. Also
+  in Hiring Details' Screening section.
 - 1 Initial Interview: date required when Passed; Passed pre-fills and
   requires position / branch preferences (applicant's own, else the
   applied position/branch). Warning (not blocking) when personal details /

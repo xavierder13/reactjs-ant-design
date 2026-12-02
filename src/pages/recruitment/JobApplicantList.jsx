@@ -59,13 +59,23 @@ const buildColumns = (names, secondary) => {
   const text = (dataIndex, title) => ({ title, dataIndex, render: show, sorter: textSorter(dataIndex) });
 
   return [
-    { ...text('name', 'Full Name'), fixed: 'left', render: (v) => <Typography.Text strong>{v}</Typography.Text> },
+    {
+      ...text('name', 'Full Name'), fixed: 'left',
+      // endorsed to the user's branch on Screening: view only (portal endorsed_view_only)
+      render: (v, row) => (
+        <Space size={4}>
+          <Typography.Text strong>{v}</Typography.Text>
+          {row.endorsed_view_only && <Tooltip title="Endorsed to your branch — view only"><Tag color="blue">Endorsed</Tag></Tooltip>}
+        </Space>
+      ),
+    },
     text('position_name', 'Position Applied'),
     text('branch_name', 'Branch Applied'),
     date('created_at', 'Date Submitted'),
     date('screening_date', 'Screening Date'),
     { title: 'Position Pref.', dataIndex: 'position_preference', render: (v) => preference(v, names.positions) },
     { title: 'Branch Pref.', dataIndex: 'branch_preference', render: (v) => preference(v, names.branches) },
+    { title: 'Endorsed To', dataIndex: 'endorsed_branch_id', render: (v) => preference(v, names.branches) },
     date('initial_interview_date', 'Initial Interview Date'),
     date('iq_date', 'Exam Date'),
     date('bi_date', 'BI Date'),
@@ -292,7 +302,7 @@ export default function JobApplicantList({ stageKey }) {
           <Tooltip title="View">
             <Button color="blue" variant="outlined" size="small" icon={<EyeOutlined />} onClick={() => setViewingId(record.id)} />
           </Tooltip>
-          {canDelete && (
+          {canDelete && !record.endorsed_view_only && (
             <Popconfirm
               title="Delete this applicant?"
               description="Their application and uploaded files are removed. This can't be undone."

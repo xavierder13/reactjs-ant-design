@@ -153,7 +153,11 @@ function ProgressSummary({ applicant, maps, onEdit, onNotify, onUpdateStatus, lo
   const current = currentStep(applicant);
   const failed = (s, field) => (Number(applicant[PIPELINE[s].field]) === 2 && applicant[field] ? [['Failed Remarks', applicant[field]]] : []);
   const extra = {
-    0: [['Date Applied', applicant.date_submitted || formatDate(applicant.date_applied)], ['Position Applied', applicant.position_name], ['Branch Applied', applicant.branch_name], ...failed(0, 'screening_failed_remarks')],
+    0: [
+      ['Date Applied', applicant.date_submitted || formatDate(applicant.date_applied)], ['Position Applied', applicant.position_name], ['Branch Applied', applicant.branch_name],
+      ['Endorsed To', applicant.endorsed_branch_id && (maps.branches[String(applicant.endorsed_branch_id)] || applicant.endorsed_branch_id)],
+      ...failed(0, 'screening_failed_remarks'),
+    ],
     1: [['Position Preference', names(applicant.position_preference, maps.positions)], ['Branch Preference', names(applicant.branch_preference, maps.branches)], ...failed(1, 'initial_interview_failed_remarks')],
     2: [['Branch Complied', applicant.branch_complied], ...failed(2, 'iq_failed_remarks')],
     3: failed(3, 'bi_failed_remarks'),
@@ -273,13 +277,23 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
   }, [open, applicantId, reloadKey, messageApi]);
 
   const applicant = data?.applicant;
+  // Endorsed to the user's branch on Screening (portal endorsed_view_only):
+  // view only — no status, details, files, notifications or exam links.
+  const endorsedViewOnly = !isAdmin && Boolean(applicant?.endorsed_view_only);
+  const canChange = (p) => can(p) && !endorsedViewOnly;
+  // Files: viewing and downloading stay; adding / deleting are changes.
+  const canFile = (p) => (['careers-file-upload', 'careers-file-delete'].includes(p) ? canChange(p) : can(p));
+  // Status change is per stage (PIPELINE changePermission); without it the
+  // stage is view only.
+  const canChangeCurrentStep = applicant ? can(PIPELINE[currentStep(applicant)].changePermission) : false;
   const lockedForBranchManager = isBranchManager && BRANCH_MANAGER_LOCKED_STEPS.includes(currentStep(applicant));
-  const canUpdateStatus = can('careers-update-status') && !lockedForBranchManager;
-  const statusLockedNote = can('careers-update-status') && lockedForBranchManager
-    ? 'Branch Managers can\'t update this stage — HR updates it.' : null;
-  const canEditHiringDetails = can('careers-update-hiring-details') && !isBranchManager;
-  const canEmail = can('careers-notification-send-email');
-  const canSms = can('careers-notification-send-sms');
+  const canUpdateStatus = canChangeCurrentStep && !lockedForBranchManager && !endorsedViewOnly;
+  let statusLockedNote = null;
+  if (canChangeCurrentStep && endorsedViewOnly) statusLockedNote = 'Endorsed to your branch for viewing only.';
+  else if (canChangeCurrentStep && lockedForBranchManager) statusLockedNote = 'Branch Managers can\'t update this stage — HR updates it.';
+  const canEditHiringDetails = canChange('careers-update-hiring-details') && !isBranchManager;
+  const canEmail = canChange('careers-notification-send-email');
+  const canSms = canChange('careers-notification-send-sms');
   // Manual resend: not Branch Managers (portal card), only when the current
   // state has a notification.
   const resendType = applicant && (canEmail || canSms) && !isBranchManager ? typeForResend(applicant) : '';
@@ -324,6 +338,13 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
       )}
     >
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+      {endorsedViewOnly && (
+        <Alert
+          type="info" showIcon style={{ marginBottom: 16 }}
+          title="Endorsed to your branch — view only"
+          description="This applicant was endorsed to your branch on Screening. You can view the details but not change them."
+        />
+      )}
       <Spin spinning={loading}>
         {applicant && (
           <Space orientation="vertical" size={16} style={{ width: '100%' }}>
@@ -366,14 +387,14 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
                       key: 'files', label: `Files (${data.applicant_files.length})`, icon: <PaperClipOutlined />,
                       children: (
                         <ApplicantFilesTab
-                          applicant={applicant} files={data.applicant_files} maps={maps} can={can}
+                          applicant={applicant} files={data.applicant_files} maps={maps} can={canFile}
                           onChanged={() => handleChanged()}
                         />
                       ),
                     }] : []),
                     ...(can('careers-online-exam-results') || can('careers-online-exam-send') ? [{
                       key: 'online-exam', label: 'Online Exam', icon: <FormOutlined />,
-                      children: <OnlineExamTab applicant={applicant} canSend={can('careers-online-exam-send')} isAdmin={isAdmin} />,
+                      children: <OnlineExamTab applicant={applicant} canSend={canChange('careers-online-exam-send')} isAdmin={isAdmin} />,
                     }] : []),
                   ]}
                 />

@@ -101,7 +101,7 @@ changes saved applicants.
 - Permissions `hiring-officer-list/-create/-edit/-delete` (PermissionSeeder
   → Administrator; the middleware also bypasses Administrator, like
   RecruitmentMaintenance); `index` is also allowed with
-  `careers-update-status` / `careers-update-hiring-details`, because
+  `careers-final-interview-change-status` / `careers-update-hiring-details`, because
   `StatusUpdateModal` loads the officers (store `fetchItems` on open) for
   the Hiring Officer Name select.
 

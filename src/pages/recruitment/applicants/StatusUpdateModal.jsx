@@ -39,10 +39,16 @@ const FAILED = 2;
 const FAILED_REMARKS = ['screening_failed_remarks', 'initial_interview_failed_remarks', 'iq_failed_remarks',
   'bi_failed_remarks', 'final_interview_failed_remarks', 'orientation_failed_remarks'];
 
+// Screening endorsement: the (careers portal) branch the applicant is
+// endorsed to for the next phase — that branch can view, not change, the
+// applicant. Only while Screening is Passed; cleared on any other status
+// (the portal clears it too).
+const SCREENING_PASSED = 1;
+
 // Per step: its status field first, then everything else it owns. Reason
 // pickers are form-only; they become *_remarks in the payload.
 const STEP_FIELDS = {
-  0: ['status', 'screening_date', FAILED_REMARKS[0]],
+  0: ['status', 'screening_date', 'endorsed_branch_id', FAILED_REMARKS[0]],
   1: ['initial_interview_status', 'initial_interview_date', 'position_preference', 'branch_preference', FAILED_REMARKS[1]],
   2: ['iq_status', 'branch_id_complied', 'iq_date', FAILED_REMARKS[2]],
   3: ['bi_status', 'bi_date', FAILED_REMARKS[3]],
@@ -73,6 +79,7 @@ const formValuesOf = (a) => {
     position_preference: ids(a.position_preference),
     branch_preference: ids(a.branch_preference),
     branch_id_complied: num(a.branch_id_complied),
+    endorsed_branch_id: num(a.endorsed_branch_id),
     employment_position: num(a.employment_position),
     employment_branch: num(a.employment_branch),
     hiring_officer_position: a.hiring_officer_position || null,
@@ -102,6 +109,9 @@ const payloadOf = (values) => {
   FAILED_REMARKS.forEach((f, s) => {
     if (f in values) out[f] = values[STATUS_FIELDS[s]] === FAILED ? values[f]?.trim() || null : null;
   });
+  if ('endorsed_branch_id' in values) {
+    out.endorsed_branch_id = values.status === SCREENING_PASSED ? values.endorsed_branch_id ?? null : null;
+  }
   return out;
 };
 
@@ -190,6 +200,8 @@ export default function StatusUpdateModal({
     }
     // Statuses whose date only applies once the step is decided.
     if ('status' in changed && !changed.status) set.screening_date = null;
+    // The endorsement only applies while Screening is Passed.
+    if ('status' in changed && changed.status !== SCREENING_PASSED) set.endorsed_branch_id = null;
     if ('iq_status' in changed) {
       if (!changed.iq_status) {
         set.iq_date = null;
@@ -337,6 +349,18 @@ export default function StatusUpdateModal({
         {col(statusItem('status', 'Screening Status'))}
         {col(dateItem('screening_date', 'Screening Date', { when: v.status > 0 && canEditHiringDetails, disabled: !v.status }))}
         <Col span={24}>{failedItem(0)}</Col>
+        <Col span={24}>
+          <Form.Item
+            name="endorsed_branch_id"
+            label="Endorse to Branch"
+            extra="Only when Screening is Passed. The branch can view the applicant but not change it."
+          >
+            <Select
+              allowClear options={branchOptions} showSearch={{ optionFilterProp: 'label' }}
+              placeholder="No endorsement" disabled={v.status !== SCREENING_PASSED}
+            />
+          </Form.Item>
+        </Col>
       </Row>
     )),
     section(1, (

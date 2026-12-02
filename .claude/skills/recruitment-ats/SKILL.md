@@ -157,7 +157,23 @@ can't be deleted once `final_interview_status` = 1, and the Resume never.
 ## Permissions
 
 vueportal `careers-*` gate each route (RecruitmentMaintenance; Administrator
-passes); the gateway doesn't re-check portal permissions (see top). Branch Manager role: seeded by `RecruitmentBranchManagerPermissionSeeder`
+passes); the gateway doesn't re-check portal permissions (see top).
+**View vs change, per stage:** `careers-<stage>-list` views a stage list;
+changing a status needs that step's `careers-<stage>-change-status`
+(`screening`, `initial-interview`, `iq-test`, `bi`, `final-interview`,
+`orientation` — RecruitmentMaintenance `STAGE_CHANGE_STATUS` by `step`,
+React `PIPELINE[step].changePermission`). `careers-update-status` is no
+longer checked (RecruitmentStageStatusPermissionSeeder copied it to the
+per-stage ones; Branch Manager got Exam and B.I only). **Failed / Non-Compliant
+rows** on the stage lists follow `careers-failed-list`: vueportal sends
+`view_failed`, the portal's `canViewFailed()` uses it instead of its
+Administrator role (portal's own UI: the role, as before).
+**Screening endorsement:** `endorsed_branch_id` (portal `applicants`) — a
+Branch Manager of that branch also sees the applicant in the stage lists /
+All Applicants (`branchOrEndorsed`), flagged `endorsed_view_only` unless it
+is theirs by the usual branch rules (`Applicant::endorsedViewOnly`); the
+portal refuses their status / hiring-details changes, the gateway their
+file add/delete, SMS / email and exam links (403). Branch Manager role: seeded by `RecruitmentBranchManagerPermissionSeeder`
 to mirror the portal role (all lists except Screening, update status, files,
 SMS/email, export; not hiring details / delete). `careers-applicant-delete`
 and `careers-export` are new (PermissionSeeder → Administrator). An HRIS
