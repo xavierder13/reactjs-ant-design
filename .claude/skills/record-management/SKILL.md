@@ -181,6 +181,20 @@ Replace vueportal's `company/`, `branch/`, `department/`, `position/`,
   the delete confirm suggests it. The routes `import` and
   `template/download` have no controller methods (not wired).
 
+## OT Hours Limits (`/overtime-limits`)
+
+- A company memo's daily OT cap. Files `src/pages/record_management/overtime_limit/`
+  (`OvertimeLimitIndex.jsx`, `OvertimeLimitFormModal.jsx`), `overtimeLimitApi.js` (contract in
+  its header), `overtimeLimitStore.js`, `useOvertimeLimits.js` (fetches one year). Menu Time &
+  Leave → Setup → OT Hours Limits (`overtime-limit-list`); actions `overtime-limit-create/-edit/-delete`
+  + Administrator bypass. Backend vueportal `OvertimeLimitController`, Area shape, POST-only, **422**
+  validation bags (`branch_ids.N` mapped to the field in the modal).
+- Record: date, max hours (0–16, 0 = no OT), memo (shown to employees in the error), Remarks / Notes
+  (optional, HR only), Active, branches (`Transfer`, create starts with all).
+- Enforced by vueportal `OvertimeService::check()`, so the OT forms show it through `/overtime/preview`
+  with no change here: pending + approved hours that day + this filing ≤ the lowest active limit for the
+  employee's branch; no override; also blocks approving pending OT filed before the limit existed.
+
 ## Approvals — Access Charts & Approving Officers
 
 - Set Up & Authorizations → **Approvals**: Access Charts (`/access-charts`)

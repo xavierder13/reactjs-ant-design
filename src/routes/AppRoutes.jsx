@@ -68,6 +68,7 @@ import ViewManpowerRequest from '../pages/manpower_request/request/ViewManpowerR
 import ManpowerRequestPrint from '../pages/manpower_request/request/ManpowerRequestPrint';
 import AreaIndex from '../pages/area/AreaIndex';
 import HolidayCalendarIndex from '../pages/record_management/holiday_calendar/HolidayCalendarIndex';
+import OvertimeLimitIndex from '../pages/record_management/overtime_limit/OvertimeLimitIndex';
 import LeaveApplicationIndex from '../pages/leave/LeaveApplicationIndex';
 import LeaveBalances from '../pages/leave/LeaveBalances';
 import LeaveTypeIndex from '../pages/leave/types/LeaveTypeIndex';
@@ -187,6 +188,7 @@ const permissionRoutes = [
   { permissions: ['manpower-request-print'], path: '/manpower-requests/:id/print', element: <ManpowerRequestPrint /> },
   { permissions: ['area-list'],               path: '/areas',                      element: <AreaIndex /> },
   { permissions: ['holiday-calendar-list'],   path: '/holiday-calendar',           element: <HolidayCalendarIndex /> },
+  { permissions: ['overtime-limit-list'],     path: '/overtime-limits',            element: <OvertimeLimitIndex /> },
   { permissions: ['leave-list'],              path: '/leave',                      element: <LeaveApplicationIndex /> },
   { permissions: ['leave-balance-list', 'leave-balance-list-all'], path: '/leave/balances', element: <LeaveBalances /> },
   { permissions: ['leave-type-list'],         path: '/leave/types',                element: <LeaveTypeIndex /> },

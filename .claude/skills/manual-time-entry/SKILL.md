@@ -87,6 +87,7 @@ modules — no toggle, File, Edit, Cancel or Approve; Timekeeper = all).
 ## Next
 
 Overtime filing is built on the same helpers (`src/pages/overtime/`,
-vueportal `OvertimeService`, "Overtime" Access Chart). Next: the DTR —
+vueportal `OvertimeService`, "Overtime" Access Chart; a date's OT Hours Limit — see
+record-management — caps the day's pending + approved hours). Next: the DTR —
 schedule + punches + approved time entries / overtime + leave + holidays
 per payroll cut-off.
