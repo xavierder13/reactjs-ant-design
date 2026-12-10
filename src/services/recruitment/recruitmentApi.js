@@ -105,10 +105,11 @@ const recruitmentApi = {
   // POST /recruitment/online_exam/settings (careers-online-exam-settings) →
   //   { success, settings: { link_expiry_value, link_expiry_unit: 'hours'|'days',
   //   updated_at, updated_by_email }, exams: [{ id, code, title, kind:
-  //   'personality'|'aptitude', description, time_limit_minutes, passing_percent,
-  //   questions_count }] }
+  //   'personality'|'aptitude', description, time_limit_minutes, timer_enabled,
+  //   passing_percent, questions_count }] }
   getOnlineExamSettings: () => axios.post('/recruitment/online_exam/settings'),
-  // { link_expiry_value (1–720 hours / 1–30 days), link_expiry_unit } → { success, message, settings }
+  // { link_expiry_value (1–720 hours / 1–30 days), link_expiry_unit, exams?: [{ id, timer_enabled,
+  //   time_limit_minutes (1–600) }] } → { success, message, settings, exams }
   updateOnlineExamSettings: (payload) => axios.post('/recruitment/online_exam/settings/update', payload),
   // (careers-online-exam-send) { applicant_id, exam_ids, send_email } →
   //   { success, message, link, invitation } — a new link; older active ones stay valid
