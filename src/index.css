@@ -122,3 +122,34 @@ body {
 .employee-transfer .ant-transfer-list-content-item .ant-checkbox-wrapper {
   margin-top: 3px;
 }
+
+/* Tabs that don't fit show a "…" button for the hidden ones (every Tabs in
+   the app) — outlined theme green so it is easy to see on a small screen;
+   filled green on hover / while its list is open. */
+.ant-tabs .ant-tabs-nav-operations .ant-tabs-nav-more {
+  align-self: center;
+  margin-inline-start: 6px;
+  padding: 0 10px;
+  height: 28px;
+  min-width: 36px;
+  border: 1px solid #389e0d;
+  border-radius: 6px;
+  background: #f6ffed;
+  color: #389e0d;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.ant-tabs .ant-tabs-nav-operations .ant-tabs-nav-more:hover,
+.ant-tabs .ant-tabs-nav-operations .ant-tabs-nav-more[aria-expanded='true'] {
+  background: #389e0d;
+  color: #fff;
+}
+.ant-tabs .ant-tabs-nav-operations .ant-tabs-nav-more::after {
+  display: none;
+}
+.ant-tabs-card .ant-tabs-nav-operations .ant-tabs-nav-more {
+  margin-block: auto;
+}
