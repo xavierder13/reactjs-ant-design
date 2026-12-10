@@ -7,6 +7,7 @@ import employeeApi from "../../../services/employee/employeeApi";
 import handleApiError from "../../../utils/handleApiError";
 import useAuth from "../../../hooks/useAuth";
 import useTableColumns from "../../../hooks/useTableColumns";
+import SyncedRequirementsModal from "./SyncedRequirementsModal";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 500];
 const SEARCH_FIELDS = ["name", "employment_position", "branch_name", "branch_complied", "employment_branch", "email", "contact_no"];
@@ -38,6 +39,7 @@ export default function NewHiredList() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [requirements, setRequirements] = useState(null); // files copied by the last sync
   const [search, setSearch] = useState("");
   const [selectedKeys, setSelectedKeys] = useState([]);
   const [pageSize, setPageSize] = useState(20);
@@ -72,13 +74,14 @@ export default function NewHiredList() {
     modal.confirm({
       keyboard: false,
       title: `Sync ${selected.length} hired applicant${selected.length === 1 ? "" : "s"}?`,
-      content: "Each will be added to Employee Master Data as a Probationary employee (skipped if an employee with the same name, birthdate and gender already exists) and removed from this list. New employees get a referral code and a \"Hired\" Branch Assignment row (date employed, branch, position).",
+      content: "Each will be added to Employee Master Data as a Probationary employee (skipped if an employee with the same name, birthdate and gender already exists) and removed from this list. New employees get a referral code and a \"Hired\" Branch Assignment row (date employed, branch, position). Their requirement files on the careers portal are copied to Files & Requirements.",
       okText: "Sync",
       onOk: async () => {
         setSyncing(true);
         try {
-          await employeeApi.syncNewHired(selected);
+          const { data } = await employeeApi.syncNewHired(selected);
           messageApi.success(`${selected.length} hired applicant${selected.length === 1 ? "" : "s"} synced.`);
+          if (Array.isArray(data?.requirements) && data.requirements.length) setRequirements(data.requirements);
           await load();
         } catch (error) {
           handleApiError(error, messageApi);
@@ -150,6 +153,7 @@ export default function NewHiredList() {
           pagination={{ pageSize, pageSizeOptions: PAGE_SIZE_OPTIONS, showSizeChanger: true, onShowSizeChange: (_, size) => setPageSize(size), showTotal: (total) => `${total.toLocaleString()} total` }}
         />
       </Card>
+      <SyncedRequirementsModal results={requirements} onClose={() => setRequirements(null)} />
     </>
   );
 }
