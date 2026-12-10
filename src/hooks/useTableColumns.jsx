@@ -83,7 +83,15 @@ const useTableColumns = (tableKey, columns, { maxShown } = {}) => {
   const [dragging, setDragging] = useState(null) // header id being dragged
   const [over, setOver] = useState(null)         // header id hovered while dragging
 
-  const withIds = columns.filter(Boolean).map((c, i) => ({ ...c, __id: columnId(c, i) }))
+  // two columns may share a dataIndex (e.g. both read `details`): the later
+  // one gets a suffix so every id — and the chooser's React key — is unique
+  const seen = new Set()
+  const withIds = columns.filter(Boolean).map((c, i) => {
+    let id = columnId(c, i)
+    if (seen.has(id)) id = `${id}#${i}`
+    seen.add(id)
+    return { ...c, __id: id }
+  })
   const managed = withIds.filter((c) => !c.hidden)
 
   const left = managed.filter(pinnedLeft)
