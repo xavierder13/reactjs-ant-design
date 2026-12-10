@@ -11,6 +11,8 @@ import manpowerRequestApi from '../../../services/manpower_request/manpowerReque
 import handleApiError from '../../../utils/handleApiError';
 import useAuth from '../../../hooks/useAuth';
 import EmployeeSelect from './EmployeeSelect';
+// the same list as Employee Master Data (EmployeeMasterData::EMPLOYMENT_TYPES)
+import { EMPLOYMENT_TYPE_OPTIONS } from '../../../utils/employmentTypes';
 
 import { DISPLAY_DATE_FORMAT } from '../../../utils/formatDate';
 const PRIORITY_OPTIONS = [
@@ -20,11 +22,6 @@ const PRIORITY_OPTIONS = [
   { label: 'Urgent', value: 'Urgent' },
 ];
 
-const EMPLOYMENT_TYPE_OPTIONS = [
-  { label: 'Regular',      value: 'Regular' },
-  { label: 'Probationary', value: 'Probationary' },
-  { label: 'Contractual',  value: 'Contractual' },
-];
 
 // Must match ManpowerRequestController::REPLACEMENT_REASONS exactly.
 const REPLACEMENT_REASON_OPTIONS = [
@@ -634,7 +631,6 @@ const ManpowerRequestForm = ({ mode = 'create', initialData = null }) => {
                           {...restField}
                           label="Gender"
                           name={[name, 'gender']}
-                          rules={[{ required: true, message: 'Gender is required' }]}
                         >
                           <Select placeholder="Select" options={GENDER_OPTIONS} allowClear />
                         </Form.Item>
@@ -644,7 +640,6 @@ const ManpowerRequestForm = ({ mode = 'create', initialData = null }) => {
                           {...restField}
                           label="Age Range (Min)"
                           name={[name, 'age_min']}
-                          rules={[{ required: true, message: 'Min age is required' }]}
                         >
                           <InputNumber min={1} style={{ width: '100%' }} placeholder="Min age" />
                         </Form.Item>
@@ -656,7 +651,6 @@ const ManpowerRequestForm = ({ mode = 'create', initialData = null }) => {
                           name={[name, 'age_max']}
                           dependencies={[['details', name, 'age_min']]}
                           rules={[
-                            { required: true, message: 'Max age is required' },
                             ({ getFieldValue }) => ({
                               validator(_, value) {
                                 const min = getFieldValue(['details', name, 'age_min']);

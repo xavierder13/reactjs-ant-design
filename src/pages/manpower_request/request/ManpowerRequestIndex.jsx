@@ -25,6 +25,16 @@ const STATUS_COLORS = {
   Cancelled:          'default',
 };
 
+// Overall fill status of an Approved MRF from its lines' hires (a line is
+// Closed once it has a hire — the View page's per-line rule).
+const HIRING_COLORS = { Open: 'processing', 'Partially Filled': 'gold', Closed: 'success' };
+const hiringStatus = (record) => {
+  if (record.status !== 'Approved' || !record.details?.length) return null;
+  const closed = record.details.filter((d) => (d.hires || []).length > 0).length;
+  if (closed === 0) return 'Open';
+  return closed === record.details.length ? 'Closed' : 'Partially Filled';
+};
+
 const DATE_FIELDS = [
   { label: 'Date Created',  value: 'created_at' },
   { label: 'Approved Date', value: 'date_approved' },
@@ -37,6 +47,7 @@ const ManpowerRequestIndex = () => {
 
   const [searchText, setSearchText]   = useState('');
   const [statusFilter, setStatusFilter] = useState(null);
+  const [hiringFilter, setHiringFilter] = useState(null);
   const [dateRange, setDateRange]     = useState(null);
   const [dateField, setDateField]     = useState('created_at');
   const [exporting, setExporting]     = useState(false);
@@ -164,7 +175,8 @@ const ManpowerRequestIndex = () => {
       !dayjs(record[dateField]).isBefore(dateRange[0].startOf('day')) &&
       !dayjs(record[dateField]).isAfter(dateRange[1].endOf('day'))
     );
-    return matchesSearch && matchesStatus && matchesDate;
+    const matchesHiring = !hiringFilter || hiringStatus(record) === hiringFilter;
+    return matchesSearch && matchesStatus && matchesDate && matchesHiring;
   });
 
   const columns = [
@@ -188,13 +200,45 @@ const ManpowerRequestIndex = () => {
     },
     {
       title: 'Positions',
+      key: 'positions',
       dataIndex: 'details',
       render: (details) => details?.map((d) => d.position?.name).filter(Boolean).join(', ') || '—',
     },
     {
       title: 'Manpower Required',
+      key: 'manpower_required',
       dataIndex: 'details',
       render: (details) => details?.reduce((sum, d) => sum + (d.quantity || 0), 0),
+    },
+    {
+      // Fill status of an Approved MRF: one tag per position line (the View
+      // page's rule — Open until a hire is recorded, then Closed), with the
+      // hired / needed count; an overall tag on top when there are several.
+      title: 'Hiring Status',
+      key: 'hiring_status',
+      render: (_, record) => {
+        if (record.status !== 'Approved') return '—';
+        const lines = (record.details || []).map((d) => ({
+          id: d.id,
+          name: d.position?.name || 'Position',
+          hired: (d.hires || []).length,
+          needed: d.quantity || 0,
+        }));
+        if (!lines.length) return '—';
+        const overall = hiringStatus(record);
+        return (
+          <Space orientation="vertical" size={2}>
+            {lines.length > 1 && <Tag color={HIRING_COLORS[overall]}>{overall}</Tag>}
+            {lines.map((l) => (
+              <Tooltip key={l.id} title={`${l.hired} of ${l.needed} hired`}>
+                <Tag color={l.hired > 0 ? 'success' : 'processing'} style={{ marginInlineEnd: 0 }}>
+                  {lines.length > 1 ? `${l.name}: ` : ''}{l.hired > 0 ? 'Closed' : 'Open'} ({l.hired}/{l.needed})
+                </Tag>
+              </Tooltip>
+            ))}
+          </Space>
+        );
+      },
     },
     {
       title: 'Status',
@@ -286,6 +330,13 @@ const ManpowerRequestIndex = () => {
             style={{ width: 160 }}
             onChange={setStatusFilter}
             options={Object.keys(STATUS_COLORS).map((s) => ({ label: s, value: s }))}
+          />
+          <Select
+            placeholder="Hiring status"
+            allowClear
+            style={{ width: 170 }}
+            onChange={setHiringFilter}
+            options={Object.keys(HIRING_COLORS).map((s) => ({ label: s, value: s }))}
           />
           <Select
             style={{ width: 150 }}
