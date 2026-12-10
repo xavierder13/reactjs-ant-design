@@ -306,7 +306,7 @@ const menuData = [
             label: 'Hiring & Onboarding',
             children: [
               { key: 'new-hired',          title: 'New Hired',           link: '/employees/new-hired',          permissions: ['employee-master-data-new-hired-list'] },
-              { key: 'careers-synced',     title: 'Synced from Careers', link: '/employees/careers-synced',     permissions: ['employee-master-data-list'] },
+              { key: 'careers-synced',     title: 'Synced from Careers', link: '/employees/careers-synced',     permissions: ['employee-master-data-careers-synced'] },
               { key: 'hired-this-month',   title: 'Hired This Month',    link: '/employees/hired-this-month',   permissions: ['employee-master-data-for-regularization'] },
               { key: 'for-regularization', title: 'For Regularization',  link: '/employees/for-regularization', permissions: ['employee-master-data-for-regularization'] },
               { key: 'overdue-regularization', title: 'Overdue Regularization', link: '/employees/overdue-regularization', permissions: ['employee-master-data-regularize'] },

@@ -160,7 +160,7 @@ const permissionRoutes = [
   { permissions: ['employee-referral-view-referrals'], path: '/employees/referred-applicants', element: <ReferredApplicantList /> },
   { permissions: ['employee-referral-employee-list'], path: '/employees/referred-employees', element: <ReferredEmployeeList /> },
   { permissions: ['employee-master-data-new-hired-list'], path: '/employees/new-hired', element: <NewHiredList /> },
-  { permissions: ['employee-master-data-list'], path: '/employees/careers-synced', element: <CareersSyncedList /> },
+  { permissions: ['employee-master-data-careers-synced'], path: '/employees/careers-synced', element: <CareersSyncedList /> },
   { permissions: ['employee-master-data-list'], path: '/employees/:id', element: <ViewEmployee /> },
   { permissions: ['employee-master-data-create'], path: '/employees/create', element: <CreateEmployee /> },
   { permissions: ['employee-master-data-create', 'employee-master-data-edit'], path: '/employees/:id/edit', element: <EditEmployee /> },

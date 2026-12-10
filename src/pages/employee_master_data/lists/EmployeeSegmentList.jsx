@@ -37,9 +37,11 @@ const PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 200, 300, 500];
 // name) — only for endpoints that accept it.
 // `defaultColumns` overrides the picker's starting columns; `extraColumns`
 // are always shown after the picked ones (not in the picker or its search).
+// `extraFilters` adds Selects sent as their own payload key:
+// [{ name, placeholder, options, width? }] — only for endpoints that accept them.
 export default function EmployeeSegmentList({
   title, fetchPage, exportConfig, positionFilter = false, showCreate = false,
-  defaultColumns = DEFAULT_EMPLOYEE_COLUMNS, extraColumns = [],
+  defaultColumns = DEFAULT_EMPLOYEE_COLUMNS, extraColumns = [], extraFilters = [],
 }) {
   const navigate = useNavigate();
   // Passed to View/Edit/Add so their Back to List / Cancel return here.
@@ -54,6 +56,7 @@ export default function EmployeeSegmentList({
   const [loading, setLoading] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState({ search: "", search_branch: "", search_position: "" });
+  const [extraValues, setExtraValues] = useState({});
   const { positionOptions, isLoading: positionsLoading } = useEmployeeFormOptions();
   // ⚙ Columns: which columns (sent as table_headers, up to 8) and their order, per list, kept in this browser
   const { columns: tableColumns, selectedHeaders, orderedHeaders, chooser: columnChooser } = useEmployeeColumns(
@@ -69,11 +72,12 @@ export default function EmployeeSegmentList({
     search: filters.search,
     search_branch: filters.search_branch,
     ...(positionFilter ? { search_position: filters.search_position } : {}),
+    ...extraValues,
     table_headers: selectedHeaders.map((h) => ({ text: h.title, value: h.value })),
     // vueportal's "Include Sales Specialist" toggle is commented out, so
     // these lists always exclude them.
     include_sales_specialist: false,
-  }), [filters, selectedHeaders, positionFilter]);
+  }), [filters, selectedHeaders, positionFilter, extraValues]);
 
   const loadPage = useCallback(async (page, pageSize) => {
     setLoading(true);
@@ -94,7 +98,7 @@ export default function EmployeeSegmentList({
     const load = async () => { await loadPage(1, pagination.pageSize); };
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, selectedHeaders]);
+  }, [filters, selectedHeaders, extraValues]);
 
   const refresh = () => loadPage(pagination.current, pagination.pageSize);
   const applySearch = () => setFilters((f) => ({ ...f, search: searchInput }));
@@ -227,6 +231,18 @@ export default function EmployeeSegmentList({
                   options={positionOptions.map((p) => ({ label: p.label, value: p.label }))}
                 />
               )}
+              {extraFilters.map((f) => (
+                <Select
+                  key={f.name}
+                  value={extraValues[f.name]}
+                  onChange={(value) => setExtraValues((v) => ({ ...v, [f.name]: value }))}
+                  placeholder={f.placeholder}
+                  allowClear
+                  style={{ width: f.width || 220 }}
+                  popupMatchSelectWidth={false}
+                  options={f.options}
+                />
+              ))}
             </Space>
           </Col>
           <Col flex="none">

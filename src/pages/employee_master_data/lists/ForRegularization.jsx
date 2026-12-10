@@ -36,6 +36,26 @@ const INTERVIEW_COLUMN = {
   )),
 };
 
+// The Performance for Regularization file (Performance Management →
+// Evaluation & Regularization): a column, and a filter to find the
+// candidates who don't have it attached yet.
+const PERFORMANCE_FILE_COLUMN = {
+  title: "Performance File",
+  dataIndex: "has_performance_file",
+  value: "has_performance_file",
+  render: (has) => (Number(has) ? <Tag color="success">Attached</Tag> : <Tag color="error">None yet</Tag>),
+};
+
+const PERFORMANCE_FILE_FILTER = {
+  name: "performance_file",
+  placeholder: "Performance for Regularization file",
+  width: 260,
+  options: [
+    { label: "With attachment", value: "with" },
+    { label: "No attachment yet", value: "without" },
+  ],
+};
+
 export default function ForRegularization() {
   return (
     <EmployeeSegmentList
@@ -44,7 +64,8 @@ export default function ForRegularization() {
       exportConfig={exportConfig}
       positionFilter
       defaultColumns={DEFAULT_COLUMNS}
-      extraColumns={[INTERVIEW_COLUMN]}
+      extraColumns={[INTERVIEW_COLUMN, PERFORMANCE_FILE_COLUMN]}
+      extraFilters={[PERFORMANCE_FILE_FILTER]}
     />
   );
 }
