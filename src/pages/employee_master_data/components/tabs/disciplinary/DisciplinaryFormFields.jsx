@@ -1,4 +1,4 @@
-import { Form, Input, Select, DatePicker } from "antd";
+import { Form, Input, Select, DatePicker, Row, Col } from "antd";
 
 import { DISPLAY_DATE_FORMAT } from "../../../../../utils/formatDate";
 // Matches DisciplinaryAction.vue's own hardcoded reference lists exactly
@@ -28,40 +28,61 @@ const OFFENSE_SERIES = ["First Offense", "Second Offense", "Third Offense", "Fou
 
 // A disciplinary action's form fields (everything but the memo file) —
 // shared by the employee record's Disciplinary tab and the open-cases
-// Disciplinary list's edit modal. Render inside the caller's <Form>.
+// Disciplinary list's edit modal. Render inside the caller's <Form>. Two
+// columns (one on a phone) — the form was a long scroll.
 export default function DisciplinaryFormFields() {
   return (
-    <>
-      <Form.Item name="date_issued" label="Date Issued" rules={[{ required: true, message: "Please select a date." }]}>
-        <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
-      </Form.Item>
-      <Form.Item name="nte_code" label="NTE Code" rules={[{ required: true, message: "Please enter the NTE code." }]}>
-        <Input />
-      </Form.Item>
-      <Form.Item name="offense_code" label="Offense Code" rules={[{ required: true, message: "Please enter the offense code." }]}>
-        <Input />
-      </Form.Item>
-      <Form.Item name="offense" label="Offense" rules={[{ required: true, message: "Please select an offense." }]}>
-        <Select showSearch options={OFFENSES.map((o) => ({ label: o, value: o }))} filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())} />
-      </Form.Item>
-      <Form.Item name="offense_type" label="Offense Type" rules={[{ required: true, message: "Please enter the offense type." }]}>
-        <Input />
-      </Form.Item>
-      <Form.Item name="disciplinary_action" label="Disciplinary Action" rules={[{ required: true, message: "Please select a disciplinary action." }]}>
-        <Select showSearch options={DISCIPLINARY_ACTIONS.map((o) => ({ label: o, value: o }))} filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())} />
-      </Form.Item>
-      <Form.Item name="series" label="Series of Disciplinary" rules={[{ required: true, message: "Please select a series." }]}>
-        <Select options={OFFENSE_SERIES.map((o) => ({ label: o, value: o }))} />
-      </Form.Item>
-      <Form.Item name="status" label="Status" rules={[{ required: true, message: "Please select a status." }]}>
-        <Select options={[{ label: "Open", value: "Open" }, { label: "Closed", value: "Closed" }]} />
-      </Form.Item>
-      <Form.Item name="transmit_date" label="Transmit Date">
-        <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
-      </Form.Item>
-      <Form.Item name="return_date" label="Return Date" extra="Case Resolution Time ends on this date (from the NTE's Date Received by HR).">
-        <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
-      </Form.Item>
-    </>
+    <Row gutter={16}>
+      <Col xs={24} md={12}>
+        <Form.Item name="date_issued" label="Date Issued" rules={[{ required: true, message: "Please select a date." }]}>
+          <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="nte_code" label="NTE Code" rules={[{ required: true, message: "Please enter the NTE code." }]}>
+          <Input />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="offense_code" label="Offense Code" rules={[{ required: true, message: "Please enter the offense code." }]}>
+          <Input />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="offense" label="Offense" rules={[{ required: true, message: "Please select an offense." }]}>
+          <Select showSearch options={OFFENSES.map((o) => ({ label: o, value: o }))} filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="offense_type" label="Offense Type" rules={[{ required: true, message: "Please enter the offense type." }]}>
+          <Input />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="disciplinary_action" label="Disciplinary Action" rules={[{ required: true, message: "Please select a disciplinary action." }]}>
+          <Select showSearch options={DISCIPLINARY_ACTIONS.map((o) => ({ label: o, value: o }))} filterOption={(input, option) => option.label.toLowerCase().includes(input.toLowerCase())} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="series" label="Series of Disciplinary" rules={[{ required: true, message: "Please select a series." }]}>
+          <Select options={OFFENSE_SERIES.map((o) => ({ label: o, value: o }))} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="status" label="Status" rules={[{ required: true, message: "Please select a status." }]}>
+          <Select options={[{ label: "Open", value: "Open" }, { label: "Closed", value: "Closed" }]} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="transmit_date" label="Transmit Date">
+          <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={12}>
+        <Form.Item name="return_date" label="Return Date" extra="Case Resolution Time ends on this date (from the NTE's Date Received by HR).">
+          <DatePicker style={{ width: "100%" }} format={DISPLAY_DATE_FORMAT} />
+        </Form.Item>
+      </Col>
+    </Row>
   );
 }
