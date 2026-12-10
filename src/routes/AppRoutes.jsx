@@ -33,6 +33,8 @@ import KpiMyEvaluationForm  from '../pages/kpi/my-evaluations/KpiMyEvaluationFor
 import KpiEvaluationPrint from '../pages/kpi/evaluations/KpiEvaluationPrint';
 import KpiConsolidatedReport from '../pages/kpi/reports/KpiConsolidatedReport';
 import KpiDashboard from '../pages/kpi/dashboard/KpiDashboard';
+import TicketIndex from '../pages/ticket/TicketIndex';
+import TicketSetup from '../pages/ticket/TicketSetup';
 import EmployeeMasterData from '../pages/employee_master_data/EmployeeMasterData';
 import CreateEmployee from '../pages/employee_master_data/CreateEmployee';
 import EditEmployee from '../pages/employee_master_data/EditEmployee';
@@ -246,6 +248,10 @@ const permissionRoutes = [
   { permissions: ['kpi-evaluation-print'],  path: '/kpi-evaluations/:id/print', element: <KpiEvaluationPrint /> },
   { permissions: ['kpi-report-view'],       path: '/kpi-dashboard', element: <KpiDashboard /> },
   { permissions: ['kpi-report-view'],       path: '/kpi-reports/consolidated', element: <KpiConsolidatedReport /> },
+
+  // Ticketing (vueportal TicketMaintenance)
+  { permissions: ['ticket-create', 'ticket-list-all'], path: '/tickets', element: <TicketIndex /> },
+  { permissions: ['ticket-setup'], path: '/tickets/setup', element: <TicketSetup /> },
 
   // Employee self-service routes (selfService = My Workspace, as the menu)
   { permissions: ['kpi-self-evaluation-list'],   path: '/my-evaluations', element: <KpiMyEvaluationIndex />, selfService: true },

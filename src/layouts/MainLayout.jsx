@@ -47,6 +47,7 @@ import {
   ClockCircleOutlined,
   InboxOutlined,
   FileDoneOutlined,
+  CustomerServiceOutlined,
 } from '@ant-design/icons';
 import { APPLICANT_STAGES } from '../pages/recruitment/applicants/stages';
 import useAuth from '../hooks/useAuth';
@@ -139,6 +140,8 @@ const titleMap = {
   '/kpi-evaluations/create': { title: 'Create Evaluation',     breadcrumb: ['KPI Management', 'Evaluations', 'Create'] },
   '/my-evaluations':         { title: 'Evaluations',           breadcrumb: ['My Workspace', 'Evaluations'] },
   '/kpi-reports/consolidated': { title: 'KPI Consolidated Report', breadcrumb: ['KPI Management', 'Reports', 'Consolidated Report'] },
+  '/tickets':                  { title: 'Tickets',                 breadcrumb: ['Tickets'] },
+  '/tickets/setup':            { title: 'Ticket Setup',            breadcrumb: ['Tickets', 'Setup', 'Ticket Setup'] },
   '/kpi-dashboard':            { title: 'KPI Dashboard', breadcrumb: ['Dashboards', 'KPI Dashboard'] },
   '/manpower-requests':        { title: 'Manpower Requests',       breadcrumb: ['Manpower Request', 'All Requests'] },
   '/manpower-requests/create': { title: 'Create Manpower Request', breadcrumb: ['Manpower Request', 'Create'] },
@@ -610,6 +613,40 @@ const menuData = [
         icon: <FundOutlined />,
         children: [
           { key: 'kpi-report-consolidated', title: 'Consolidated Report', link: '/kpi-reports/consolidated', permissions: ['kpi-report-view'] },
+        ],
+      },
+    ],
+  },
+
+  // ── Tickets ─────────────────────────────────────────────────────────────────
+  // Concerns filed by topic (department → section → topic) and worked by the
+  // topic's handlers; Ticket Setup maintains the topics.
+  {
+    key: 'ticketing',
+    type: 'group',
+    label: 'Support',
+    children: [
+      {
+        key: 'tickets',
+        title: 'Tickets',
+        icon: <CustomerServiceOutlined />,
+        children: [
+          {
+            key: 'tickets-group',
+            type: 'group',
+            label: 'Tickets',
+            children: [
+              { key: 'ticket-list', title: 'Tickets', link: '/tickets', permissions: ['ticket-create', 'ticket-list-all'] },
+            ],
+          },
+          {
+            key: 'tickets-setup-group',
+            type: 'group',
+            label: 'Setup',
+            children: [
+              { key: 'ticket-setup', title: 'Ticket Setup', link: '/tickets/setup', permissions: ['ticket-setup'] },
+            ],
+          },
         ],
       },
     ],

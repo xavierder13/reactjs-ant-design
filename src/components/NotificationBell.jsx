@@ -4,7 +4,7 @@ import {
   BellOutlined, ReloadOutlined, FileDoneOutlined, AuditOutlined, UserAddOutlined, TeamOutlined,
   CommentOutlined, FormOutlined, SafetyOutlined, ScheduleOutlined, ExceptionOutlined, AlertOutlined,
   CalendarOutlined, SafetyCertificateOutlined, FieldTimeOutlined, LinkOutlined, RightOutlined, CheckCircleOutlined, TrophyOutlined, UserDeleteOutlined,
-  CarryOutOutlined, ClockCircleOutlined, SolutionOutlined, HourglassOutlined, WalletOutlined, GiftOutlined, DollarOutlined, RollbackOutlined, IdcardOutlined, FlagOutlined, BankOutlined, CloseOutlined,
+  CarryOutOutlined, ClockCircleOutlined, SolutionOutlined, HourglassOutlined, WalletOutlined, GiftOutlined, DollarOutlined, RollbackOutlined, IdcardOutlined, FlagOutlined, BankOutlined, CloseOutlined, CustomerServiceOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
@@ -15,11 +15,13 @@ const { Text } = Typography;
 
 // How often the count refreshes while the app is open (no live push).
 const REFRESH_MS = 5 * 60 * 1000;
-const GROUP_ORDER = ["For approval", "Payroll", "Recruitment", "Employee relations", "Offboarding", "Recommended"];
+const GROUP_ORDER = ["For approval", "Tickets", "Payroll", "Recruitment", "Employee relations", "Offboarding", "Recommended"];
 
 // One icon per NotificationService item key; unknown keys fall back to the bell.
 const ICONS = {
   mrf_approval: <FileDoneOutlined />,
+  tickets_to_handle: <CustomerServiceOutlined />,
+  tickets_to_confirm: <CheckCircleOutlined />,
   kpi_approval: <AuditOutlined />,
   new_hired: <UserAddOutlined />,
   applied_today: <TeamOutlined />,
