@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Modal, Select, Form, DatePicker, Row, Col, Divider, Typography, App } from "antd";
+import { Modal, Select, Form, DatePicker, Row, Col, Divider, Typography, Button, Tooltip, App } from "antd";
+import { FileSearchOutlined } from "@ant-design/icons";
 import useAuth from "../../../hooks/useAuth";
 import useEmployeeFormOptions from "../../../hooks/useEmployeeFormOptions";
 import EmployeePickTransfer from "./EmployeePickTransfer";
+import templateSampleApi from "../../../services/employee/templateSampleApi";
 import handleApiError from "../../../utils/handleApiError";
 import downloadBlobResponse from "../../../utils/downloadBlobResponse";
 import { DISPLAY_DATE_FORMAT } from "../../../utils/formatDate";
@@ -29,6 +31,7 @@ export default function GenerateTemplateModal({ open, onClose, types }) {
   const { branchOptions, positionOptions } = useEmployeeFormOptions();
   const [form] = Form.useForm();
   const [downloading, setDownloading] = useState(false);
+  const [sampling, setSampling] = useState(false);
   const documentType = Form.useWatch("document_type", form);
 
   const isAdmin = hasRole("Administrator");
@@ -43,7 +46,7 @@ export default function GenerateTemplateModal({ open, onClose, types }) {
   const documentStatus = Form.useWatch("document_status", form);
 
   const handleClose = () => {
-    if (downloading) return;
+    if (downloading || sampling) return;
     form.resetFields();
     onClose();
   };
@@ -80,6 +83,22 @@ export default function GenerateTemplateModal({ open, onClose, types }) {
     }
   };
 
+  // the template with example rows to follow (READ ME first); can't be imported
+  const handleSample = async () => {
+    if (!type) return;
+    setSampling(true);
+    try {
+      const response = await templateSampleApi.download(type.value);
+      if (await downloadBlobResponse(response, `${type.label.replace(/[^A-Za-z]/g, "")}Template-SAMPLE.xlsx`, messageApi)) {
+        messageApi.success("Sample downloaded — it shows how to fill the template; it can't be imported.");
+      }
+    } catch (error) {
+      handleApiError(error, messageApi);
+    } finally {
+      setSampling(false);
+    }
+  };
+
   return (
     <Modal
       keyboard={false}
@@ -89,6 +108,17 @@ export default function GenerateTemplateModal({ open, onClose, types }) {
       onOk={handleGenerate}
       okText="Generate"
       confirmLoading={downloading}
+      footer={(_, { OkBtn, CancelBtn }) => (
+        <>
+          <Tooltip title={type ? "The template filled with example rows to follow" : "Select a document type first"}>
+            <Button icon={<FileSearchOutlined />} onClick={handleSample} loading={sampling} disabled={!type} style={{ float: "left" }}>
+              Download Sample
+            </Button>
+          </Tooltip>
+          <CancelBtn />
+          <OkBtn />
+        </>
+      )}
       destroyOnHidden
       width={showEmployees ? EMPLOYEE_BULK_MODAL_WIDTH : 560}
     >
