@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Table, Button, Modal, Form, Select, InputNumber, Space, Tooltip, App } from "antd";
+import { Table, Button, Modal, Form, Select, InputNumber, Space, Tooltip, Tag, App } from "antd";
+import { Link } from "react-router-dom";
 import { PlusOutlined, DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
 import useAuth from "../../../../../hooks/useAuth";
@@ -194,7 +195,22 @@ export default function MonthlyKeyPerformanceTab({ employeeId, mode, initialReco
   const columns = [
     { title: "Year", dataIndex: "year", key: "year", width: 100 },
     { title: "Month", dataIndex: "month", key: "month" },
-    { title: "Grade (%)", dataIndex: "grade", key: "grade", render: (v) => v ?? "-" },
+    {
+      title: "Grade (%)",
+      dataIndex: "grade",
+      key: "grade",
+      // a grade written by an approved one-month KPI evaluation links to it
+      render: (v, record) => (
+        <Space size={6}>
+          {v ?? "-"}
+          {record.kpi_evaluation_id && (
+            <Tooltip title="From the approved KPI evaluation of this month">
+              <Link to={`/kpi-evaluations/${record.kpi_evaluation_id}`}><Tag color="green">KPI</Tag></Link>
+            </Tooltip>
+          )}
+        </Space>
+      ),
+    },
     ...(canEdit ? [{
       title: "Actions",
       key: "actions",
