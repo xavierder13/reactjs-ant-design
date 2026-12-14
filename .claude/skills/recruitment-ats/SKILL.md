@@ -170,10 +170,13 @@ rows** on the stage lists follow `careers-failed-list`: vueportal sends
 Administrator role (portal's own UI: the role, as before).
 **Screening endorsement:** `endorsed_branch_id` (portal `applicants`) — a
 Branch Manager of that branch also sees the applicant in the stage lists /
-All Applicants (`branchOrEndorsed`), flagged `endorsed_view_only` unless it
-is theirs by the usual branch rules (`Applicant::endorsedViewOnly`); the
-portal refuses their status / hiring-details changes, the gateway their
-file add/delete, SMS / email and exam links (403). Branch Manager role: seeded by `RecruitmentBranchManagerPermissionSeeder`
+All Applicants (`branchOrEndorsed`) — only with the list permission of its
+current phase (`Applicant::currentPhaseListPermission`; All Applicants and
+`view_applicant` check it, 403 otherwise) — flagged `endorsed_to_my_branch`
+unless it is theirs by the usual branch rules (`Applicant::endorsedToBranchOf`).
+The flag is only a note ("Endorsed" tag, drawer alert): what they may change
+is the stage permissions, as for their own applicants. A Branch Manager
+changes only the applicant's current stage (gateway 403). Branch Manager role: seeded by `RecruitmentBranchManagerPermissionSeeder`
 to mirror the portal role (all lists except Screening, update status, files,
 SMS/email, export; not hiring details / delete). `careers-applicant-delete`
 and `careers-export` are new (PermissionSeeder → Administrator). An HRIS

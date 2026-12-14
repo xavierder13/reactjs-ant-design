@@ -24,7 +24,7 @@ const recruitmentApi = {
   // ApplicantFileController methods for the signed-in user (gateway: the
   // portal account with the same email, else the service account). A
   // refusal (a Branch Manager without a matching portal Branch Manager
-  // account, a Branch Manager locked step) comes back as 403/422 { error }. The portal itself
+  // account, a Branch Manager on a stage that isn't current) comes back as 403/422 { error }. The portal itself
   // answers some failures with HTTP 200 — check `success` first.
 
   // POST /recruitment/update_status (the step's careers-<stage>-change-status) { applicant_id,
@@ -32,8 +32,10 @@ const recruitmentApi = {
   // `applicant` has the list-row shape (MM/DD/YYYY dates, employment
   // names). Branch Manager acting on an already-updated Exam/B.I step →
   // 200 { warning }. Screening (step 0) also takes `endorsed_branch_id`
-  // (a careers portal branch; kept only while Screening is Passed). A row
-  // with `endorsed_view_only` (endorsed to the user's branch) is refused 403.
+  // (a careers portal branch; kept only while Screening is Passed). Rows and
+  // applicants carry `endorsed_to_my_branch` (reached only through that
+  // endorsement) — a note; the stage permissions decide what may change.
+  // A Branch Manager may change only the applicant's current stage (403).
   updateStatus: (payload) => axios.post('/recruitment/update_status', payload),
 
   // POST /recruitment/update_hiring_details (careers-update-hiring-details)

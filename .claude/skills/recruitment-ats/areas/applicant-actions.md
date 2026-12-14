@@ -6,11 +6,11 @@ Part of the `recruitment-ats` skill; read `SKILL.md` first (cross-cutting rules)
 from the **Update Status** button on the current on-process step of the
 Application Progress timeline — gated per stage by `PIPELINE[step].changePermission`
 (`careers-<stage>-change-status`, see SKILL.md Permissions; without it the
-stage is view only); a Branch Manager not while the current step is 1, 4
-or 5 — they see a lock note there instead. An applicant **endorsed** to the
-user's branch (`endorsed_view_only`) is view only: no status / details /
-file add-delete / notifications / exam links, an info alert on the drawer,
-an "Endorsed" tag in the list, no Delete. Shows only that step's
+stage is view only) — Branch Managers included (the Branch Manager role
+holds Screening, Exam, B.I; a `Recruitment - <phase>` role adds others). An
+applicant **endorsed** to the user's branch (`endorsed_to_my_branch`) follows
+the same permissions; it only gets an info alert on the drawer and an
+"Endorsed" tag in the list. Shows only that step's
 fields; POST `update_status { applicant_id, step, ...step fields }`
 (dates `YYYY-MM-DD`, preferences comma-joined, `*_remarks` built from the
 Non-Compliant reason picker). Like the portal's `editedItem`, the rules

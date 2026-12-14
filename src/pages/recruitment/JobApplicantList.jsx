@@ -61,11 +61,11 @@ const buildColumns = (names, secondary) => {
   return [
     {
       ...text('name', 'Full Name'), fixed: 'left',
-      // endorsed to the user's branch on Screening: view only (portal endorsed_view_only)
+      // endorsed to the user's branch on Screening (portal endorsed_to_my_branch)
       render: (v, row) => (
         <Space size={4}>
           <Typography.Text strong>{v}</Typography.Text>
-          {row.endorsed_view_only && <Tooltip title="Endorsed to your branch — view only"><Tag color="blue">Endorsed</Tag></Tooltip>}
+          {row.endorsed_to_my_branch && <Tooltip title="Endorsed to your branch"><Tag color="blue">Endorsed</Tag></Tooltip>}
         </Space>
       ),
     },
@@ -302,7 +302,7 @@ export default function JobApplicantList({ stageKey }) {
           <Tooltip title="View">
             <Button color="blue" variant="outlined" size="small" icon={<EyeOutlined />} onClick={() => setViewingId(record.id)} />
           </Tooltip>
-          {canDelete && !record.endorsed_view_only && (
+          {canDelete && (
             <Popconfirm
               title="Delete this applicant?"
               description="Their application and uploaded files are removed. This can't be undone."

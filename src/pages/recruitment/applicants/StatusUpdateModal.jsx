@@ -190,7 +190,9 @@ export default function StatusUpdateModal({
           set.position_preference = prefs.length ? prefs : [num(applicant.position_id)];
         }
         if (!all.branch_preference?.length) {
-          const prefs = ids(applicant.branch_preference);
+          // the endorsed branch (Screening endorsement) first, then their own preferences
+          const endorsed = num(applicant.endorsed_branch_id);
+          const prefs = [...new Set([...(endorsed ? [endorsed] : []), ...ids(applicant.branch_preference)])];
           set.branch_preference = prefs.length ? prefs : [num(applicant.branch_id)];
         }
       } else {
@@ -353,7 +355,6 @@ export default function StatusUpdateModal({
           <Form.Item
             name="endorsed_branch_id"
             label="Endorse to Branch"
-            extra="Only when Screening is Passed. The branch can view the applicant but not change it."
           >
             <Select
               allowClear options={branchOptions} showSearch={{ optionFilterProp: 'label' }}

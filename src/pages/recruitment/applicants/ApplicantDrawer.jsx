@@ -4,7 +4,7 @@ import {
   Table, Button, Tooltip, Empty, Timeline, App,
 } from 'antd';
 import {
-  ReloadOutlined, EditOutlined, LockOutlined, MailOutlined, FilePdfOutlined, UserOutlined, SolutionOutlined, TeamOutlined, PaperClipOutlined,
+  ReloadOutlined, EditOutlined, MailOutlined, FilePdfOutlined, UserOutlined, SolutionOutlined, TeamOutlined, PaperClipOutlined,
   FormOutlined,
 } from '@ant-design/icons';
 
@@ -20,10 +20,6 @@ import OnlineExamTab from './OnlineExamTab';
 import SendNotificationModal from './SendNotificationModal';
 import { typeForResend } from './notifications';
 import { downloadApplicationFormPdf } from './applicationFormPdf';
-
-// Steps a Branch Manager may not update (portal userHasPermissionToUpdateStatus;
-// the gateway refuses them too).
-const BRANCH_MANAGER_LOCKED_STEPS = [1, 4, 5];
 
 const show = (v) => (v === null || v === undefined || v === '' ? '-' : v);
 const names = (ids, map) => (ids ? String(ids).split(',').map((id) => map[id.trim()] || id).join(', ') : '-');
@@ -146,10 +142,10 @@ function PeopleTable({ rows, empty, firstColumn }) {
 // Right-hand summary of every step: status, date and the step's own details
 // (the portal's ApplicationProgressCard). The current on-process step
 // carries the status update: `onUpdateStatus(step)` when the user may
-// update it, else `lockedNote` explains why not. `onEdit` opens the
+// update it (the stage's change-status permission). `onEdit` opens the
 // hiring details; `onNotify` (envelope) resends the current step's
 // email / SMS.
-function ProgressSummary({ applicant, maps, onEdit, onNotify, onUpdateStatus, lockedNote }) {
+function ProgressSummary({ applicant, maps, onEdit, onNotify, onUpdateStatus }) {
   const current = currentStep(applicant);
   const failed = (s, field) => (Number(applicant[PIPELINE[s].field]) === 2 && applicant[field] ? [['Failed Remarks', applicant[field]]] : []);
   const extra = {
@@ -215,11 +211,6 @@ function ProgressSummary({ applicant, maps, onEdit, onNotify, onUpdateStatus, lo
                 )}
                 {applicant[p.dateField] && <div>Date: {formatDate(applicant[p.dateField])}</div>}
                 {rows.map(([label, value]) => <div key={label}><Typography.Text type="secondary">{label}:</Typography.Text> {value}</div>)}
-                {isCurrent && !onUpdateStatus && lockedNote && (
-                  <Typography.Text type="secondary" italic style={{ display: 'block', marginTop: 4 }}>
-                    <LockOutlined /> {lockedNote}
-                  </Typography.Text>
-                )}
               </div>
             ),
           };
@@ -277,23 +268,16 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
   }, [open, applicantId, reloadKey, messageApi]);
 
   const applicant = data?.applicant;
-  // Endorsed to the user's branch on Screening (portal endorsed_view_only):
-  // view only — no status, details, files, notifications or exam links.
-  const endorsedViewOnly = !isAdmin && Boolean(applicant?.endorsed_view_only);
-  const canChange = (p) => can(p) && !endorsedViewOnly;
-  // Files: viewing and downloading stay; adding / deleting are changes.
-  const canFile = (p) => (['careers-file-upload', 'careers-file-delete'].includes(p) ? canChange(p) : can(p));
-  // Status change is per stage (PIPELINE changePermission); without it the
-  // stage is view only.
-  const canChangeCurrentStep = applicant ? can(PIPELINE[currentStep(applicant)].changePermission) : false;
-  const lockedForBranchManager = isBranchManager && BRANCH_MANAGER_LOCKED_STEPS.includes(currentStep(applicant));
-  const canUpdateStatus = canChangeCurrentStep && !lockedForBranchManager && !endorsedViewOnly;
-  let statusLockedNote = null;
-  if (canChangeCurrentStep && endorsedViewOnly) statusLockedNote = 'Endorsed to your branch for viewing only.';
-  else if (canChangeCurrentStep && lockedForBranchManager) statusLockedNote = 'Branch Managers can\'t update this stage — HR updates it.';
-  const canEditHiringDetails = canChange('careers-update-hiring-details') && !isBranchManager;
-  const canEmail = canChange('careers-notification-send-email');
-  const canSms = canChange('careers-notification-send-sms');
+  // Endorsed to the user's branch on Screening (portal endorsed_to_my_branch):
+  // only a note — what they may change is decided by the permissions, as for
+  // their own applicants.
+  const endorsedToMyBranch = !isAdmin && Boolean(applicant?.endorsed_to_my_branch);
+  // Status change is per stage (PIPELINE changePermission), on the current
+  // stage; without the stage's permission it is view only.
+  const canUpdateStatus = applicant ? can(PIPELINE[currentStep(applicant)].changePermission) : false;
+  const canEditHiringDetails = can('careers-update-hiring-details') && !isBranchManager;
+  const canEmail = can('careers-notification-send-email');
+  const canSms = can('careers-notification-send-sms');
   // Manual resend: not Branch Managers (portal card), only when the current
   // state has a notification.
   const resendType = applicant && (canEmail || canSms) && !isBranchManager ? typeForResend(applicant) : '';
@@ -338,11 +322,11 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
       )}
     >
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
-      {endorsedViewOnly && (
+      {endorsedToMyBranch && (
         <Alert
           type="info" showIcon style={{ marginBottom: 16 }}
-          title="Endorsed to your branch — view only"
-          description="This applicant was endorsed to your branch on Screening. You can view the details but not change them."
+          title="Endorsed to your branch"
+          description="This applicant was endorsed to your branch on Screening."
         />
       )}
       <Spin spinning={loading}>
@@ -387,14 +371,14 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
                       key: 'files', label: `Files (${data.applicant_files.length})`, icon: <PaperClipOutlined />,
                       children: (
                         <ApplicantFilesTab
-                          applicant={applicant} files={data.applicant_files} maps={maps} can={canFile}
+                          applicant={applicant} files={data.applicant_files} maps={maps} can={can}
                           onChanged={() => handleChanged()}
                         />
                       ),
                     }] : []),
                     ...(can('careers-online-exam-results') || can('careers-online-exam-send') ? [{
                       key: 'online-exam', label: 'Online Exam', icon: <FormOutlined />,
-                      children: <OnlineExamTab applicant={applicant} canSend={canChange('careers-online-exam-send')} isAdmin={isAdmin} />,
+                      children: <OnlineExamTab applicant={applicant} canSend={can('careers-online-exam-send')} isAdmin={isAdmin} />,
                     }] : []),
                   ]}
                 />
@@ -404,7 +388,6 @@ export default function ApplicantDrawer({ applicantId, open, onClose, maps, onAp
                   applicant={applicant}
                   maps={maps}
                   onUpdateStatus={canUpdateStatus ? (step) => setEditing({ mode: 'status', step }) : undefined}
-                  lockedNote={statusLockedNote}
                   onNotify={resendType ? () => setNotifying({ step: currentStep(applicant), notifType: resendType, afterSave: false }) : undefined}
                   onEdit={canEditHiringDetails ? () => setEditing({ mode: 'details', step: currentStep(applicant) }) : undefined}
                 />
