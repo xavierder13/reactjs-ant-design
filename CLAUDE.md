@@ -336,7 +336,7 @@ dated change history in `docs/<module>-history.md`.
 | `src/pages/kpi/`, `/kpi-*`, `/my-evaluations…` | `kpi-management` | REST verbs; most actions gated in the UI only; Self Evaluation accounts land on `/my-evaluations` |
 | `src/pages/recruitment/`, `/recruitment/…` | `recruitment-ats` | careers portal via the gateway (route + permission per stage); dates `MM/DD/YYYY` strings |
 | `src/pages/payroll/run/`, `timekeeping/`, `reports/`, `my_payslips/` | `payroll-run` | DTR computed live and copied onto the run; a holiday is never an absence; rest-day work pays only via approved overtime; approved runs locked |
-| `src/components/payroll_assistant/`, `/payroll-assistant` | `payroll-assistant` | no AI — keyword search over editable topics |
+| `src/components/payroll_assistant/`, `src/pages/help/`, `/help` | `payroll-assistant` | Help Center: no AI, permission-filtered editable topics; a new or changed feature updates its topic |
 | `src/pages/clearance/`, `/clearances…` | `clearance` | department sign-offs, final approval on the "Clearance" chart |
 | `src/pages/company_asset/`, `/company-assets` | `company-asset` | `create` options are GET |
 | leave / shifts / time entries / cut-offs / Salary History | `leave-management`, `shift-management`, `manual-time-entry`, `payroll-cutoff`, `compensation` | |

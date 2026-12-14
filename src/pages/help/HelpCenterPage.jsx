@@ -2,25 +2,27 @@ import { useEffect, useState } from 'react';
 import { Button, Card, Popconfirm, Space, Table, Tabs, Tag, Tooltip, App } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import useAuth from '../../../hooks/useAuth';
-import payrollAssistantApi from '../../../services/payroll/payrollAssistantApi';
-import handleApiError from '../../../utils/handleApiError';
-import { DISPLAY_DATE_FORMAT } from '../../../utils/formatDate';
-import PayrollAssistantPanel from '../../../components/payroll_assistant/PayrollAssistantPanel';
+import useAuth from '../../hooks/useAuth';
+import payrollAssistantApi from '../../services/payroll/payrollAssistantApi';
+import handleApiError from '../../utils/handleApiError';
+import { DISPLAY_DATE_FORMAT } from '../../utils/formatDate';
+import HelpCenterPanel from '../../components/payroll_assistant/HelpCenterPanel';
 import AssistantTopicFormModal from './AssistantTopicFormModal';
 
-// Payroll Assistant page (/payroll-assistant — payroll-assistant): Ask (the
-// same assistant as the top-bar "?"); with payroll-assistant-manage, Topics
-// (add / edit / delete the how-to topics) and Unanswered (searches that found
-// no topic — what to write next).
-const PayrollAssistantPage = () => {
+// Help Center page (/help — every signed-in user; the Payroll Assistant engine
+// for every module): Ask (the same panel as the top-bar "?", browse by module);
+// for Help Center managers (help-center-manage / payroll-assistant-manage, as
+// options.can_manage), Topics (add / edit / delete, any module, who sees each
+// one and the pages it helps on) and Unanswered (searches that found no topic —
+// what to write next).
+const HelpCenterPage = () => {
   const { message } = App.useApp();
   const { hasPermission, hasRole } = useAuth();
-  const canManage = hasRole('Administrator') || hasPermission('payroll-assistant-manage');
+  const canManage = hasRole('Administrator') || hasPermission('help-center-manage') || hasPermission('payroll-assistant-manage');
   const [tab, setTab] = useState('ask');
   const [topics, setTopics] = useState([]);
   const [searches, setSearches] = useState([]);
-  const [options, setOptions] = useState({ categories: [], checks: [] });
+  const [options, setOptions] = useState({ modules: [], checks: [], permissions: [] });
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(null); // {} = new
   const [askKey, setAskKey] = useState(0); // remounts Ask after topic changes
@@ -59,7 +61,14 @@ const PayrollAssistantPage = () => {
 
   const topicColumns = [
     { title: 'Title', dataIndex: 'title', render: (v, r) => <span>{v} {!r.active && <Tag>Inactive</Tag>} {r.check && <Tag color='blue'>Check my case</Tag>}</span> },
-    { title: 'Category', dataIndex: 'category', width: 190, filters: (options.categories || []).map((c) => ({ text: c, value: c })), onFilter: (v, r) => r.category === v },
+    { title: 'Module', dataIndex: 'module', width: 170, filters: (options.modules || []).map((m) => ({ text: m.module, value: m.module })), onFilter: (v, r) => r.module === v },
+    { title: 'Category', dataIndex: 'category', width: 170 },
+    {
+      title: 'Shown to',
+      dataIndex: 'permissions',
+      width: 150,
+      render: (p) => (p?.length ? <Tooltip title={p.join(', ')}><Tag>{p.length} permission{p.length === 1 ? '' : 's'}</Tag></Tooltip> : <Tag color='green'>Everyone</Tag>),
+    },
     { title: 'Code', dataIndex: 'code', width: 190 },
     {
       title: 'Actions',
@@ -83,7 +92,7 @@ const PayrollAssistantPage = () => {
   ];
 
   const items = [
-    { key: 'ask', label: 'Ask', children: <Card size='small' style={{ maxWidth: 820 }}><PayrollAssistantPanel key={askKey} /></Card> },
+    { key: 'ask', label: 'Ask', children: <Card size='small' style={{ maxWidth: 820 }}><HelpCenterPanel key={askKey} /></Card> },
     ...(canManage ? [
       {
         key: 'topics',
@@ -122,4 +131,4 @@ const PayrollAssistantPage = () => {
   );
 };
 
-export default PayrollAssistantPage;
+export default HelpCenterPage;

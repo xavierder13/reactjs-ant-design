@@ -38,6 +38,7 @@ import {
   FundOutlined,
   SyncOutlined,
   ScheduleOutlined,
+  QuestionCircleOutlined,
   AuditOutlined,
   FileSearchOutlined,
   ScanOutlined,
@@ -53,7 +54,7 @@ import useAuth from '../hooks/useAuth';
 import useSessionTimeout from '../hooks/useSessionTimeout';
 import authApi from '../services/auth/authApi';
 import NotificationBell from '../components/NotificationBell';
-import PayrollAssistantButton from '../components/payroll_assistant/PayrollAssistantButton';
+import HelpCenterButton from '../components/payroll_assistant/HelpCenterButton';
 import MenuSearch from '../components/MenuSearch';
 import { LOGO_URL } from '../utils/brand';
 import syncApi from '../services/employee/syncApi';
@@ -176,7 +177,7 @@ const titleMap = {
   '/allowance-types':          { title: 'Allowance Types',         breadcrumb: ['Payroll', 'Setup', 'Allowance Types'] },
   '/payroll-bank-accounts':    { title: 'Bank Accounts',           breadcrumb: ['Payroll', 'Bank Accounts'] },
   '/banks':                    { title: 'Banks',                   breadcrumb: ['Payroll', 'Setup', 'Banks'] },
-  '/payroll-assistant':        { title: 'Payroll Assistant',       breadcrumb: ['Payroll', 'Help', 'Payroll Assistant'] },
+  '/help':                     { title: 'Help Center',             breadcrumb: ['Help Center'] },
   '/payroll-settings':         { title: 'Payroll Settings',        breadcrumb: ['Payroll', 'Setup', 'Payroll Settings'] },
   '/overtime':                 { title: 'Overtime',                breadcrumb: ['Time & Leave', 'Overtime'] },
   '/shifts':                   { title: 'Shifts',                  breadcrumb: ['Time & Leave', 'Shifts'] },
@@ -471,14 +472,6 @@ const menuData = [
               { key: 'banks',               title: 'Banks',               link: '/banks',               permissions: ['bank-list'] },
             ],
           },
-          {
-            key: 'payroll-help',
-            type: 'group',
-            label: 'Help',
-            children: [
-              { key: 'payroll-assistant', title: 'Payroll Assistant', link: '/payroll-assistant', permissions: ['payroll-assistant', 'payroll-assistant-manage'] },
-            ],
-          },
         ],
       },
       {
@@ -687,6 +680,9 @@ const menuData = [
       { key: 'session-settings', title: 'Session Settings', icon: <ClockCircleOutlined />, link: '/session-settings', permissions: [] },
     ],
   },
+  { type: 'divider' },
+  // every signed-in user; each sees the topics of the pages they can open (also the top-bar ? / F1)
+  { key: 'help-center', title: 'Help Center', icon: <QuestionCircleOutlined />, link: '/help' },
 ];
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -1132,7 +1128,7 @@ const MainLayout = () => {
                 <span className="app-navbar__kbd"><kbd>Ctrl</kbd><kbd>K</kbd></span>
               </div>
             )}
-            <PayrollAssistantButton />
+            <HelpCenterButton />
             <NotificationBell />
 
             <Dropdown menu={avatarMenu} placement="bottomRight" trigger={['click']}>

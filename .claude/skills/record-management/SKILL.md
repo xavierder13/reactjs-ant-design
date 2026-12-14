@@ -190,7 +190,7 @@ Replace vueportal's `company/`, `branch/`, `department/`, `position/`,
   + Administrator bypass. Backend vueportal `OvertimeLimitController`, Area shape, POST-only, **422**
   validation bags (`branch_ids.N` mapped to the field in the modal).
 - Record: date, max hours (0–16, 0 = no OT), memo (shown to employees in the error), Remarks / Notes
-  (optional, HR only), Active, branches (`Transfer`, create starts with all).
+  (optional, HR only), Active, branches (`Transfer`, create starts with all). Help: Payroll Assistant topic `ot-hours-limit`.
 - Enforced by vueportal `OvertimeService::check()`, so the OT forms show it through `/overtime/preview`
   with no change here: pending + approved hours that day + this filing ≤ the lowest active limit for the
   employee's branch; no override; also blocks approving pending OT filed before the limit existed.

@@ -1,33 +1,47 @@
 ---
 name: payroll-assistant
-description: Payroll Assistant (no AI) — searchable how-to topics with question → answer walk-throughs and read-only "Check my case" lookups. Use for src/components/payroll_assistant/, src/pages/payroll/assistant/, the payroll_assistant endpoints, adding / changing topics, checks or the search.
+description: Help Center (the former Payroll Assistant, no AI) — searchable how-to topics for every module, permission-filtered, with question → answer walk-throughs, "On this page" topics, F1, and read-only "Check my case" lookups. Use for src/components/payroll_assistant/, src/pages/help/, /help, the payroll_assistant endpoints, adding / changing topics (a new or changed feature updates its topic), checks or the search.
 ---
 
-# Payroll Assistant
+# Help Center (Payroll Assistant engine)
 
-User decision (2026-10-15): **no AI**; staff only; "Check my case" for the
-five common concerns. It answers "how do I…" from topics the payroll
-manager maintains — it never changes data.
+User decisions: **no AI** (2026-10-15); the Payroll Assistant became the
+**overall Help Center** (2026-12-07), with the ERP repo's Help Center ideas —
+a section per module, each user sees only topics of pages they can open,
+"On this page" help, F1. It answers "how do I…" from editable topics — it
+never changes data. **A new or changed feature adds / updates its topic**
+(vueportal `HelpCenterTopicSeeder`, menu / button names as on screen).
 
 ## Files
 
-- vueportal: `AssistantTopic` (`assistant_topics`: code, title, category
-  (`AssistantTopic::CATEGORIES`), keywords, summary, `tree`, `check`,
-  `outcomes`, active, sort_order; audited 'Payroll'), `AssistantSearch`
-  (`assistant_searches`: every search + its best topic, null = unanswered);
-  migration `2026_10_23_100000`. `Services/PayrollAssistantService.php`,
-  `PayrollAssistantController`, `PayrollAssistantMaintenance`
-  (`payroll-assistant` = use; `payroll-assistant-manage` = topics +
-  unanswered), prefix `payroll_assistant`. `PayrollAssistantTopicSeeder`
-  (26 starting topics, firstOrCreate by code — never overwrites edits).
-  PayrollRoleSeeder: Payroll Officer / Timekeeper use it, Payroll Manager
-  also manages.
+- vueportal: `AssistantTopic` (`assistant_topics`: code, **module**
+  (`AssistantTopic::MODULES` = module → categories, menu order), title,
+  category (of the module), keywords, summary, `tree`, `check`, `outcomes`,
+  **permissions** (JSON, any one shows it; null = everyone), **routes** (JSON
+  page paths for "On this page"), active, sort_order; audited 'Payroll';
+  `visibleTo()`), `AssistantSearch` (`assistant_searches`: every search + its
+  best topic, null = unanswered); migrations `2026_10_23_100000`,
+  `2026_12_07_110000` (module / permissions / routes; existing topics got the
+  payroll-assistant permissions). `Services/PayrollAssistantService.php`
+  (`visibleTopics`, `canSee`, `canManage`, `checksFor`),
+  `PayrollAssistantController`, `PayrollAssistantMaintenance` — read endpoints
+  (search / options / show / check) open to **every signed-in user**, filtered
+  in the service; `topics/*` = `help-center-manage` or
+  `payroll-assistant-manage`. Prefix stays `payroll_assistant`.
+  Seeders (firstOrCreate by code — never overwrite edits):
+  `PayrollAssistantTopicSeeder` (module Payroll, shown to payroll-assistant
+  holders), `HelpCenterTopicSeeder` (every other module, each topic with the
+  menu permissions of its pages and its routes).
 - React: `services/payroll/payrollAssistantApi.js` (contract in its header),
-  `components/payroll_assistant/` — `PayrollAssistantButton` (top-bar "?",
-  Drawer, in `MainLayout` before the bell), `PayrollAssistantPanel` (search +
-  browse by category), `AssistantTopicView` (walk-through + Check my case);
-  `pages/payroll/assistant/PayrollAssistantPage` (`/payroll-assistant`,
-  Payroll → Help: Ask / Topics / Unanswered) and `AssistantTopicFormModal`.
+  `components/payroll_assistant/` — `HelpCenterButton` (top-bar "?" for
+  everyone + F1, Drawer, "Help Center" link; closes when a step opens a page),
+  `HelpCenterPanel` (search, "On this page" via `helpCenterHelpers.topicsForPath`
+  — longest route prefix wins — and browse by module → category in a Collapse),
+  `AssistantTopicView` (walk-through + Check my case); `pages/help/HelpCenterPage`
+  (`/help`, every signed-in user, menu **Help Center** at the bottom; managers
+  also get Topics / Unanswered) and `AssistantTopicFormModal` (module, category,
+  Shown to = permissions, Pages it helps on = routes). `/payroll-assistant`
+  redirects to `/help`.
 
 ## Topic tree
 

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Modal, Form, Input, InputNumber, Select, Switch, Row, Col, Card, Button, Space, Typography, App } from 'antd';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import payrollAssistantApi from '../../../services/payroll/payrollAssistantApi';
-import handleApiError from '../../../utils/handleApiError';
-import { applyFormErrors } from '../payrollHelpers';
+import payrollAssistantApi from '../../services/payroll/payrollAssistantApi';
+import handleApiError from '../../utils/handleApiError';
+import { applyFormErrors } from '../payroll/payrollHelpers';
 
 // A step line: "text" or "text [Button label](/page)".
 const STEP_LINK = /^(.*?)\s*\[([^\]]+)\]\((\/[^)\s]*)\)\s*$/;
@@ -27,9 +27,11 @@ const formToTree = (values) => ({
     : { title: n.title, steps: textToSteps(n.steps), ...(n.note ? { note: n.note } : {}) }])),
 });
 
-// Create / edit a Payroll Assistant topic (payroll-assistant-manage): search
-// words, the question → answer nodes, and an optional case check whose
-// results each open an answer. `topic` = null for create.
+// Create / edit a Help Center topic (Help Center managers): module + category,
+// who sees it (permissions — any one; none = everyone), the pages it helps on
+// (routes — the "On this page" list), search words, the question → answer
+// nodes, and an optional case check whose results each open an answer.
+// `topic` = null for create.
 const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => {
   const { message } = App.useApp();
   const [form] = Form.useForm();
@@ -37,6 +39,8 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
   const nodes = Form.useWatch('nodes', form) || [];
   const checkCode = Form.useWatch('check', form);
   const check = (options.checks || []).find((c) => c.code === checkCode);
+  const moduleName = Form.useWatch('module', form);
+  const categories = (options.modules || []).find((m) => m.module === moduleName)?.categories || [];
   const nodeOptions = nodes.filter((n) => n?.id).map((n) => ({ value: n.id, label: `${n.id} — ${n.kind === 'question' ? (n.q || 'question') : (n.title || 'answer')}` }));
   const answerOptions = nodeOptions.filter((o) => nodes.find((n) => n?.id === o.value)?.kind === 'answer');
 
@@ -45,7 +49,7 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
     form.resetFields();
     form.setFieldsValue(topic
       ? { ...topic, ...treeToForm(topic.tree), outcomes: topic.outcomes || {} }
-      : { active: true, sort_order: 100, start: 'a1', nodes: [{ id: 'a1', kind: 'answer', steps: '' }] });
+      : { active: true, sort_order: 100, permissions: [], routes: [], start: 'a1', nodes: [{ id: 'a1', kind: 'answer', steps: '' }] });
   };
 
   const handleSave = async () => {
@@ -56,7 +60,8 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
       return;
     }
     const payload = {
-      code: values.code.trim(), title: values.title.trim(), category: values.category,
+      code: values.code.trim(), title: values.title.trim(), module: values.module, category: values.category,
+      permissions: values.permissions || [], routes: (values.routes || []).map((r) => r.trim()).filter(Boolean),
       keywords: values.keywords?.trim() || null, summary: values.summary?.trim() || null,
       tree: formToTree(values), check: values.check || null,
       outcomes: values.check ? Object.fromEntries(Object.entries(values.outcomes || {}).filter(([, v]) => v)) : null,
@@ -68,7 +73,7 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
       message.success(data.message);
       onSaved();
     } catch (error) {
-      applyFormErrors(error, form, message, handleApiError);
+      applyFormErrors(error, form, message, handleApiError, (k) => k.replace(/\.\d+$/, ''));
     } finally {
       setSaving(false);
     }
@@ -104,9 +109,17 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
               <InputNumber min={0} max={9999} precision={0} style={{ width: '100%' }} />
             </Form.Item>
           </Col>
-          <Col xs={24} md={10}>
+          <Col xs={12} md={5}>
+            <Form.Item name='module' label='Module' rules={[{ required: true, message: 'Choose the module' }]}>
+              <Select
+                options={(options.modules || []).map((m) => ({ value: m.module, label: m.module }))}
+                onChange={() => form.setFieldsValue({ category: undefined })}
+              />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={5}>
             <Form.Item name='category' label='Category' rules={[{ required: true, message: 'Choose the category' }]}>
-              <Select options={(options.categories || []).map((c) => ({ value: c, label: c }))} />
+              <Select disabled={!moduleName} options={categories.map((c) => ({ value: c, label: c }))} />
             </Form.Item>
           </Col>
           <Col xs={12} md={10}>
@@ -117,6 +130,24 @@ const AssistantTopicFormModal = ({ open, topic, options, onClose, onSaved }) => 
           <Col xs={12} md={4}>
             <Form.Item name='active' label='Active' valuePropName='checked'>
               <Switch />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={12}>
+          <Col xs={24} md={12}>
+            <Form.Item name='permissions' label='Shown to (any of these permissions)' extra='Empty = every signed-in user. Use the permissions of the pages the topic is about.'>
+              <Select mode='multiple' allowClear maxTagCount='responsive' placeholder='Everyone' showSearch={{ optionFilterProp: 'label' }}
+                options={(options.permissions || []).map((p) => ({ value: p, label: p }))} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name='routes'
+              label='Pages it helps on'
+              extra='Page paths, e.g. /leave — listed under "On this page" in the ? panel there (and pages below it).'
+              rules={[{ validator: (_, v) => ((v || []).every((r) => /^\/[a-z0-9\-/:]*$/.test(r.trim())) ? Promise.resolve() : Promise.reject(new Error('A page path starts with / (lowercase)'))) }]}
+            >
+              <Select mode='tags' allowClear maxTagCount='responsive' placeholder='/leave' tokenSeparators={[',', ' ']} open={false} suffixIcon={null} />
             </Form.Item>
           </Col>
         </Row>
